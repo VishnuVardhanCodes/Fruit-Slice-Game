@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="tropical" data-text-size="medium" data-high-contrast="false" data-reduced-motion="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Fruit Slicer Arcade Edition - Responsive interactive HTML5 canvas game demonstrating Module 5 Visual Design & Accessibility and Module 6 Responsive Design & Mobile UX.">
+  <title>FRUIT SLICER — Arcade Edition</title>
+  
+  <!-- Preconnect & Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Luckiest+Guy&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Design System & Responsive Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Keyboard Accessibility Skip Link -->
+  <a href="#btn-play" class="skip-link">Skip to Gameplay</a>
+
+  <!-- ======================================================================
+       WEEK 6 FEATURE: RESPONSIVE LAYOUT SIMULATOR TOOLBAR
+       (Never blocks gameplay; collapsible floating toggle supported)
+       ====================================================================== -->
+  <aside id="simulator-toolbar" class="simulator-toolbar" aria-label="Module 6 Responsive Layout Simulator">
+    <div class="sim-brand">
+      <span class="sim-badge" aria-hidden="true">📱</span>
+      <div class="sim-title-group">
+        <span class="sim-title">LAYOUT SIMULATOR</span>
+        <span id="sim-dimensions" class="sim-dims" aria-live="polite">Auto (Native)</span>
+      </div>
+    </div>
+
+    <div class="sim-controls" role="group" aria-label="Viewport Presets">
+      <button type="button" class="sim-btn active" data-sim="auto" aria-pressed="true" title="Native Full Viewport">
+        <span aria-hidden="true">🖵</span> Auto
+      </button>
+      <button type="button" class="sim-btn" data-sim="desktop" aria-pressed="false" title="Desktop 1366x768">
+        <span aria-hidden="true">🖥️</span> Desktop
+      </button>
+      <button type="button" class="sim-btn" data-sim="tablet" aria-pressed="false" title="Tablet 768x1024">
+        <span aria-hidden="true">📋</span> Tablet
+      </button>
+      <button type="button" class="sim-btn" data-sim="mobile-portrait" aria-pressed="false" title="Mobile Portrait 390x844">
+        <span aria-hidden="true">📱</span> Mobile
+      </button>
+      <button type="button" id="btn-sim-flip" class="sim-btn sim-flip-btn" aria-label="Flip Portrait and Landscape Orientation" title="Flip Portrait / Landscape">
+        <span aria-hidden="true">🔄</span> Flip
+      </button>
+      <button type="button" id="btn-ux-lab-header" class="sim-btn sim-ux-btn" aria-label="Toggle UX Lab User Testing Mode" aria-pressed="false" title="Module 7: UX Lab / User Testing">
+        <span aria-hidden="true">🧪</span> UX Lab
+      </button>
+      <button type="button" id="btn-sim-collapse" class="sim-btn sim-collapse-btn" aria-label="Hide Layout Simulator Toolbar" title="Minimize Simulator Bar">
+        <span aria-hidden="true">▲</span> Hide
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Expand Pill when Simulator Bar is collapsed -->
+  <button type="button" id="btn-sim-expand" class="sim-expand-pill hidden" aria-label="Show Layout Simulator Toolbar">
+    <span aria-hidden="true">📱</span> Layout View
+  </button>
+
+  <!-- ======================================================================
+       SIMULATOR VIEWPORT STAGE & DEVICE FRAME
+       ====================================================================== -->
+  <div id="viewport-stage" class="viewport-stage sim-auto">
+    <div id="device-frame" class="device-frame">
+      <main id="game-container" class="game-container" data-viewport="auto" role="application" aria-label="Fruit Slicer Arcade Game">
+        <!-- Active Game Canvas -->
+        <canvas id="game-canvas" aria-label="Fruit Slicing Game Canvas" role="img"></canvas>
+
+        <!-- In-Game Live Region for Screen Readers -->
+        <div id="sr-announcements" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- Reusable Toast Notification Component (Component Pattern 8) -->
+        <aside id="achievement-toast" class="achievement-toast hidden" role="status" aria-live="polite">
+          <div class="toast-icon" id="toast-icon" aria-hidden="true">🏆</div>
+          <div class="toast-content">
+            <div class="toast-title" id="toast-title">ACHIEVEMENT UNLOCKED!</div>
+            <div class="toast-name" id="toast-name">First Blood</div>
+          </div>
+        </aside>
+
+        <!-- ======================================================================
+             MOBILE COMPACT TOP BAR (Shown <= 768px on Menu / Screens)
+             ====================================================================== -->
+        <nav id="mobile-top-bar" class="mobile-top-bar" aria-label="Mobile Quick Controls">
+          <button type="button" id="btn-hamburger" class="btn-icon btn-hamburger" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="mobile-drawer">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <span class="mobile-bar-title">🍉 FRUIT SLICER</span>
+          <button type="button" id="btn-sound-toggle-mobile" class="btn-icon" title="Toggle Master Sound" aria-label="Toggle Master Audio">
+            <span class="sound-icon" aria-hidden="true">🔊</span>
+          </button>
+        </nav>
+
+        <!-- ======================================================================
+             MOBILE SLIDE-IN HAMBURGER DRAWER
+             ====================================================================== -->
+        <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+        <aside id="mobile-drawer" class="mobile-drawer hidden" role="dialog" aria-modal="true" aria-label="Mobile Navigation Drawer">
+          <div class="drawer-header">
+            <span class="drawer-title">🥷 NINJA MENU</span>
+            <button type="button" id="btn-close-drawer" class="btn-close" aria-label="Close Navigation Drawer">&times;</button>
+          </div>
+          <div class="drawer-links" role="menu">
+            <button type="button" class="drawer-nav-btn" data-drawer-action="play" role="menuitem">
+              <span aria-hidden="true">⚔️</span> Play Game
+            </button>
+            <button type="button" class="drawer-nav-btn" data-drawer-action="howto" role="menuitem">
+              <span aria-hidden="true">📖</span> How to Play
+            </button>
+            <button type="button" class="drawer-nav-btn" data-drawer-action="leaderboard" role="menuitem">
+              <span aria-hidden="true">🏅</span> Leaderboard Ranks
+            </button>
+            <button type="button" class="drawer-nav-btn" data-drawer-action="achievements" role="menuitem">
+              <span aria-hidden="true">⭐</span> Ninja Badges
+            </button>
+            <button type="button" class="drawer-nav-btn" data-drawer-action="settings" role="menuitem">
+              <span aria-hidden="true">⚙️</span> Settings &amp; Accessibility
+            </button>
+            <button type="button" class="drawer-nav-btn" data-drawer-action="simulator" role="menuitem">
+              <span aria-hidden="true">📱</span> Toggle Layout Simulator
+            </button>
+            <button type="button" class="drawer-nav-btn" data-drawer-action="uxlab" role="menuitem">
+              <span aria-hidden="true">🧪</span> UX Lab / User Testing
+            </button>
+          </div>
+        </aside>
+
+        <!-- ======================================================================
+             TOP GAMEPLAY HUD (Components: Score Card, Timer, Lives, Navigation)
+             ====================================================================== -->
+        <header id="game-hud" class="game-hud hidden" aria-label="Gameplay Status HUD">
+          <!-- Component 3: Score Card -->
+          <div class="hud-card hud-score-card">
+            <div class="hud-header-row">
+              <span class="hud-label">SCORE</span>
+              <span id="hud-diff-pill" class="hud-pill pill-medium" aria-label="Difficulty: Medium">MEDIUM</span>
+            </div>
+            <div id="hud-score" class="hud-value score-text" aria-live="polite">0</div>
+            <div class="hud-sub">BEST: <span id="hud-best-score">0</span></div>
+          </div>
+
+          <!-- Component 4: Timer Component -->
+          <div class="hud-card hud-timer-card" id="timer-card" aria-label="Time Remaining">
+            <div class="timer-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="timer-details">
+              <div class="hud-label">TIME LEFT</div>
+              <div id="hud-timer" class="hud-value timer-text" aria-live="off">60</div>
+            </div>
+          </div>
+
+          <!-- Component 5: Lives Component (Accessible with Screen Reader Text) -->
+          <div class="hud-card hud-lives-card" aria-label="Player Lives">
+            <div class="hud-lives-info">
+              <div class="hud-label">LIVES</div>
+              <div class="lives-hearts" id="hud-lives" aria-hidden="true">
+                <span class="heart active" data-index="0">❤️</span>
+                <span class="heart active" data-index="1">❤️</span>
+                <span class="heart active" data-index="2">❤️</span>
+              </div>
+            </div>
+            <!-- Accessible live status for screen readers -->
+            <span class="sr-only" id="lives-sr-text">3 of 3 lives remaining</span>
+            
+            <div class="hud-actions">
+              <button type="button" id="btn-pause" class="btn-icon" title="Pause Game (Esc / P)" aria-label="Pause Game">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+                </svg>
+              </button>
+              <button type="button" id="btn-sound-toggle-hud" class="btn-icon" title="Toggle Master Sound" aria-label="Toggle Master Audio">
+                <span class="sound-icon" aria-hidden="true">🔊</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dynamic Combo & Announcer Banner Container -->
+        <div id="announcer-overlay" class="announcer-overlay pointer-events-none" aria-hidden="true"></div>
+
+        <!-- ======================================================================
+             SCREEN 1: START MENU (Responsive Adaptive Desktop / Tablet / Mobile)
+             ====================================================================== -->
+        <section id="screen-start" class="screen-overlay active" aria-labelledby="start-title">
+          <div class="menu-card glass-panel main-menu">
+            <!-- Hero Column (Left on Desktop/Landscape, Top on Portrait) -->
+            <div class="menu-hero-col">
+              <div class="game-badge" aria-hidden="true">🍉 ARCADE EDITION 💣</div>
+              
+              <h1 class="game-title" id="start-title">
+                <span class="title-word fruit-word">FRUIT</span>
+                <span class="title-word slicer-word">SLICER</span>
+              </h1>
+              <p class="game-subtitle">Slice Fruits. Avoid Bombs. Beat Your Best!</p>
+
+              <!-- High Score Showcase Card -->
+              <div class="high-score-badge" aria-label="Current Best Score">
+                <span class="trophy-icon" aria-hidden="true">🏆</span>
+                <span>BEST SCORE: <strong id="start-best-score">0</strong></span>
+              </div>
+            </div>
+
+            <!-- Action Column (Right on Desktop/Landscape, Bottom Thumb-Zone on Portrait) -->
+            <div class="menu-actions-col">
+              <!-- Component 9: Difficulty Selector -->
+              <fieldset class="difficulty-picker">
+                <legend class="difficulty-label">DIFFICULTY</legend>
+                <div class="difficulty-options" role="radiogroup" aria-label="Game Difficulty">
+                  <button type="button" class="diff-btn" data-diff="easy" id="diff-easy" role="radio" aria-checked="false">
+                    <span class="diff-icon" aria-hidden="true">🌱</span>
+                    <span class="diff-title">EASY</span>
+                  </button>
+                  <button type="button" class="diff-btn active" data-diff="medium" id="diff-medium" role="radio" aria-checked="true">
+                    <span class="diff-icon" aria-hidden="true">⚔️</span>
+                    <span class="diff-title">MEDIUM</span>
+                  </button>
+                  <button type="button" class="diff-btn" data-diff="hard" id="diff-hard" role="radio" aria-checked="false">
+                    <span class="diff-icon" aria-hidden="true">🔥</span>
+                    <span class="diff-title">HARD</span>
+                  </button>
+                </div>
+              </fieldset>
+
+              <!-- Component 10: Navigation Component & Component 1: Primary Button -->
+              <div class="menu-buttons">
+                <button type="button" id="btn-play" class="btn btn-primary btn-pulse" aria-label="Play Game (Start 60-Second Challenge)">
+                  <span class="btn-icon-symbol" aria-hidden="true">⚔️</span>
+                  <span class="btn-text">PLAY GAME</span>
+                </button>
+                
+                <div class="button-row desktop-secondary-row">
+                  <button type="button" id="btn-how-to-play" class="btn btn-secondary btn-half" aria-label="How to Play Instructions">
+                    <span class="btn-icon-symbol" aria-hidden="true">📖</span>
+                    <span class="btn-text">HOW TO PLAY</span>
+                  </button>
+                  <button type="button" id="btn-settings" class="btn btn-secondary btn-half" aria-label="Open Game Settings">
+                    <span class="btn-icon-symbol" aria-hidden="true">⚙️</span>
+                    <span class="btn-text">SETTINGS</span>
+                  </button>
+                </div>
+
+                <div class="button-row desktop-tertiary-row">
+                  <button type="button" id="btn-leaderboard" class="btn btn-tertiary btn-half" aria-label="View Leaderboard">
+                    <span class="btn-icon-symbol" aria-hidden="true">🏅</span>
+                    <span class="btn-text">RANKS</span>
+                  </button>
+                  <button type="button" id="btn-achievements" class="btn btn-tertiary btn-half" aria-label="View Achievements">
+                    <span class="btn-icon-symbol" aria-hidden="true">⭐</span>
+                    <span class="btn-text">BADGES</span>
+                  </button>
+                </div>
+              </div>
+
+              <footer class="menu-footer">
+                <span>Swipe or Drag across fruits • Keyboard: <kbd>Esc</kbd> / <kbd>P</kbd> to Pause</span>
+              </footer>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================================
+             MOBILE THUMB-FRIENDLY BOTTOM NAVIGATION BAR (<= 768px, Hidden in Gameplay)
+             ====================================================================== -->
+        <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Primary Mobile Navigation">
+          <button type="button" id="nav-home" class="bottom-nav-btn active" data-nav-action="home" aria-label="Home Screen">
+            <span class="nav-icon" aria-hidden="true">🏠</span>
+            <span class="nav-label">Home</span>
+          </button>
+          <button type="button" id="nav-play" class="bottom-nav-btn nav-play-cta" data-nav-action="play" aria-label="Play Game">
+            <span class="nav-icon" aria-hidden="true">⚔️</span>
+            <span class="nav-label">Play</span>
+          </button>
+          <button type="button" id="nav-ranks" class="bottom-nav-btn" data-nav-action="ranks" aria-label="Leaderboard Ranks">
+            <span class="nav-icon" aria-hidden="true">🏅</span>
+            <span class="nav-label">Ranks</span>
+          </button>
+          <button type="button" id="nav-settings" class="bottom-nav-btn" data-nav-action="settings" aria-label="Settings">
+            <span class="nav-icon" aria-hidden="true">⚙️</span>
+            <span class="nav-label">Settings</span>
+          </button>
+        </nav>
+
+        <!-- ======================================================================
+             SCREEN 3: PAUSE MENU (Component 7: Modal Dialog)
+             ====================================================================== -->
+        <section id="screen-pause" class="screen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <div class="menu-card glass-panel pause-modal">
+            <div class="pause-header-block">
+              <h2 class="modal-title" id="pause-title">GAME PAUSED</h2>
+              <p class="modal-subtitle">Take a breather, master ninja!</p>
+
+              <div class="pause-stats-mini" aria-label="Paused Status">
+                <div>Current Score: <strong id="pause-current-score" class="text-accent">0</strong></div>
+                <div>Time Left: <strong id="pause-timer">60s</strong></div>
+              </div>
+            </div>
+
+            <div class="menu-buttons thumb-zone-actions">
+              <button type="button" id="btn-resume" class="btn btn-primary" aria-label="Resume Game">
+                <span class="btn-icon-symbol" aria-hidden="true">▶️</span>
+                <span class="btn-text">RESUME</span>
+              </button>
+              <div class="button-row">
+                <button type="button" id="btn-restart-pause" class="btn btn-secondary btn-half" aria-label="Restart Game">
+                  <span class="btn-icon-symbol" aria-hidden="true">🔄</span>
+                  <span class="btn-text">RESTART</span>
+                </button>
+                <button type="button" id="btn-settings-pause" class="btn btn-secondary btn-half" aria-label="Open Settings">
+                  <span class="btn-icon-symbol" aria-hidden="true">⚙️</span>
+                  <span class="btn-text">SETTINGS</span>
+                </button>
+              </div>
+              <button type="button" id="btn-home-pause" class="btn btn-tertiary" aria-label="Exit to Main Menu">
+                <span class="btn-icon-symbol" aria-hidden="true">🏠</span>
+                <span class="btn-text">MAIN MENU</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================================
+             SCREEN 4: GAME OVER SCREEN
+             ====================================================================== -->
+        <section id="screen-game-over" class="screen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
+          <div class="menu-card glass-panel game-over-modal">
+            <div class="gameover-summary-col">
+              <div id="game-over-badge" class="game-over-header-badge" aria-hidden="true">SESSION COMPLETED</div>
+              <h2 id="game-over-title" class="game-over-title">GAME OVER</h2>
+              <p id="game-over-reason" class="game-over-reason">Time has run out!</p>
+
+              <!-- High Score Celebration Banner -->
+              <div id="new-high-score-banner" class="new-high-score-banner hidden" role="status">
+                🎉 NEW HIGH SCORE ACHIEVED! 🎉
+              </div>
+
+              <!-- Scores Showcase -->
+              <div class="score-showcase">
+                <div class="score-box final-score-box">
+                  <div class="score-label">FINAL SCORE</div>
+                  <div id="final-score-val" class="score-number highlight">0</div>
+                </div>
+                <div class="score-box best-score-box">
+                  <div class="score-label">BEST SCORE</div>
+                  <div id="final-best-score-val" class="score-number">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="gameover-details-col">
+              <!-- Statistics Grid -->
+              <div class="stats-grid" aria-label="Game Statistics">
+                <div class="stat-item">
+                  <span class="stat-icon" aria-hidden="true">🍉</span>
+                  <span class="stat-name">Fruits Sliced</span>
+                  <strong id="stat-fruits" class="stat-val">0</strong>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-icon" aria-hidden="true">🌟</span>
+                  <span class="stat-name">Golden Fruits</span>
+                  <strong id="stat-golden" class="stat-val">0</strong>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-icon" aria-hidden="true">💣</span>
+                  <span class="stat-name">Bombs Hit</span>
+                  <strong id="stat-bombs" class="stat-val">0</strong>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-icon" aria-hidden="true">⚡</span>
+                  <span class="stat-name">Max Combo</span>
+                  <strong id="stat-max-combo" class="stat-val">0x</strong>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-icon" aria-hidden="true">🎯</span>
+                  <span class="stat-name">Accuracy</span>
+                  <strong id="stat-accuracy" class="stat-val">100%</strong>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-icon" aria-hidden="true">🏆</span>
+                  <span class="stat-name">Ninja Rank</span>
+                  <strong id="stat-rank-tier" class="stat-val">Ninja</strong>
+                </div>
+              </div>
+
+              <div class="menu-buttons thumb-zone-actions">
+                <button type="button" id="btn-play-again" class="btn btn-primary btn-pulse" aria-label="Play Again">
+                  <span class="btn-icon-symbol" aria-hidden="true">⚔️</span>
+                  <span class="btn-text">PLAY AGAIN</span>
+                </button>
+                <div class="button-row">
+                  <button type="button" id="btn-leaderboard-over" class="btn btn-secondary btn-half" aria-label="View Leaderboard">
+                    <span class="btn-icon-symbol" aria-hidden="true">🏅</span>
+                    <span class="btn-text">LEADERBOARD</span>
+                  </button>
+                  <button type="button" id="btn-home-over" class="btn btn-tertiary btn-half" aria-label="Return to Main Menu">
+                    <span class="btn-icon-symbol" aria-hidden="true">🏠</span>
+                    <span class="btn-text">MAIN MENU</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================================
+             MODAL: SETTINGS (Tabbed Organization for Effortless Mobile UX)
+             ====================================================================== -->
+        <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+          <div class="modal-card glass-panel settings-card">
+            <div class="modal-header">
+              <h2 class="modal-heading" id="settings-heading">⚙️ GAME SETTINGS</h2>
+              <button type="button" id="btn-close-settings" class="btn-close" aria-label="Close settings">&times;</button>
+            </div>
+
+            <!-- Settings Modal Tab Bar (Module 6 Mobile Navigation) -->
+            <div class="modal-tabs" role="tablist" aria-label="Settings Categories">
+              <button type="button" class="modal-tab-btn active" data-tab-group="settings" data-tab-target="tab-settings-gameplay" role="tab" aria-selected="true" aria-controls="tab-settings-gameplay">
+                <span aria-hidden="true">🎮</span> Audio &amp; Diff
+              </button>
+              <button type="button" class="modal-tab-btn" data-tab-group="settings" data-tab-target="tab-settings-visuals" role="tab" aria-selected="false" aria-controls="tab-settings-visuals">
+                <span aria-hidden="true">🎨</span> Theme &amp; Text
+              </button>
+              <button type="button" class="modal-tab-btn" data-tab-group="settings" data-tab-target="tab-settings-access" role="tab" aria-selected="false" aria-controls="tab-settings-access">
+                <span aria-hidden="true">♿</span> Access &amp; Data
+              </button>
+            </div>
+
+            <div class="settings-sections">
+              <!-- TAB 1: AUDIO & DIFFICULTY -->
+              <div id="tab-settings-gameplay" class="tab-panel active" data-tab-panel-group="settings" role="tabpanel">
+                <div class="settings-group">
+                  <div class="settings-group-title">AUDIO &amp; TOUCH FEEDBACK</div>
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label">Sound Effects (SFX)</span>
+                      <span class="setting-desc">Fruit slice pops, bomb booms, combo fanfares</span>
+                    </div>
+                    <button type="button" id="btn-toggle-sfx" class="btn-toggle active" aria-pressed="true" aria-label="Toggle Sound Effects">
+                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                      <span class="toggle-text">ON</span>
+                    </button>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label">Background Music (BGM)</span>
+                      <span class="setting-desc">Tropical synthesized arcade marimba groove</span>
+                    </div>
+                    <button type="button" id="btn-toggle-bgm" class="btn-toggle active" aria-pressed="true" aria-label="Toggle Background Music">
+                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                      <span class="toggle-text">ON</span>
+                    </button>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label">Haptic Vibration</span>
+                      <span class="setting-desc">Tactile vibration pulse on mobile fruit slices</span>
+                    </div>
+                    <button type="button" id="btn-toggle-haptics" class="btn-toggle active" aria-pressed="true" aria-label="Toggle Haptic Vibration">
+                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                      <span class="toggle-text">ON</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="settings-group-title">DIFFICULTY LEVEL</div>
+                  <div class="setting-chips-row" role="radiogroup" aria-label="Difficulty Level Selection">
+                    <button type="button" class="setting-chip-btn" data-settings-diff="easy" role="radio" aria-checked="false">🌱 Easy</button>
+                    <button type="button" class="setting-chip-btn active" data-settings-diff="medium" role="radio" aria-checked="true">⚔️ Medium</button>
+                    <button type="button" class="setting-chip-btn" data-settings-diff="hard" role="radio" aria-checked="false">🔥 Hard</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: VISUALS & TEXT SIZE -->
+              <div id="tab-settings-visuals" class="tab-panel hidden" data-tab-panel-group="settings" role="tabpanel">
+                <div class="settings-group">
+                  <div class="settings-group-title">VISUAL THEME</div>
+                  <div class="setting-chips-row" role="radiogroup" aria-label="Color Theme Selection">
+                    <button type="button" class="setting-theme-btn active" data-theme-val="tropical" role="radio" aria-checked="true">🌴 Tropical Navy</button>
+                    <button type="button" class="setting-theme-btn" data-theme-val="sunset" role="radio" aria-checked="false">🌅 Sunset Dojo</button>
+                    <button type="button" class="setting-theme-btn" data-theme-val="cyber" role="radio" aria-checked="false">⚡ Cyber Neon</button>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="settings-group-title">TYPOGRAPHY SCALING</div>
+                  <div class="setting-sub-group">
+                    <span class="setting-label">Display Text Size</span>
+                    <div class="setting-chips-row text-size-row" role="radiogroup" aria-label="Text Size Selection">
+                      <button type="button" class="setting-size-btn" data-text-size-val="small" role="radio" aria-checked="false">Small</button>
+                      <button type="button" class="setting-size-btn active" data-text-size-val="medium" role="radio" aria-checked="true">Medium</button>
+                      <button type="button" class="setting-size-btn" data-text-size-val="large" role="radio" aria-checked="false">Large</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: ACCESSIBILITY & PROGRESS DATA -->
+              <div id="tab-settings-access" class="tab-panel hidden" data-tab-panel-group="settings" role="tabpanel">
+                <div class="settings-group access-group">
+                  <div class="settings-group-title text-access">ACCESSIBILITY PREFERENCES</div>
+                  
+                  <!-- High-Contrast Mode Toggle -->
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label">High-Contrast Mode</span>
+                      <span class="setting-desc">Solid dark backgrounds and bright 100% contrast borders</span>
+                    </div>
+                    <button type="button" id="btn-toggle-contrast" class="btn-toggle" aria-pressed="false" aria-label="Toggle High-Contrast Mode">
+                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                      <span class="toggle-text">OFF</span>
+                    </button>
+                  </div>
+
+                  <!-- In-App Reduced Motion Toggle -->
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label">Reduced Motion</span>
+                      <span class="setting-desc">Disable screen shake, fruit spins, and rapid animations</span>
+                    </div>
+                    <button type="button" id="btn-toggle-motion" class="btn-toggle" aria-pressed="false" aria-label="Toggle Reduced Motion">
+                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                      <span class="toggle-text">OFF</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Reset Best Score Option with Protected Confirmation -->
+                <div class="settings-group danger-group">
+                  <div class="settings-group-title text-danger">DATA &amp; PROGRESS</div>
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label">UX Lab / User Testing Mode</span>
+                      <span class="setting-desc">Record participant task times, errors &amp; Likert feedback</span>
+                    </div>
+                    <button type="button" id="btn-ux-lab-settings" class="btn btn-secondary btn-ux-launch" aria-label="Open UX Lab User Testing">
+                      🧪 OPEN LAB
+                    </button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label">Reset Best Score &amp; Ranks</span>
+                      <span class="setting-desc">Clear local high scores and leaderboard history</span>
+                    </div>
+                    <button type="button" id="btn-reset-score-trigger" class="btn btn-danger-sm" aria-label="Reset best score and local data">
+                      RESET
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btn-close-settings-btn" class="btn btn-primary btn-full">
+              SAVE &amp; CLOSE
+            </button>
+          </div>
+        </div>
+
+        <!-- RESET SCORE CONFIRMATION DIALOG -->
+        <div id="modal-confirm-reset" class="modal-backdrop confirm-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+          <div class="modal-card glass-panel confirm-dialog">
+            <h3 class="confirm-title text-danger" id="confirm-title">⚠️ RESET HIGH SCORE?</h3>
+            <p class="confirm-desc" id="confirm-desc">
+              Are you sure you want to reset your Best Score and Local Leaderboard history? This action cannot be undone.
+            </p>
+            <div class="confirm-actions">
+              <button type="button" id="btn-confirm-reset-yes" class="btn btn-danger-sm">YES, RESET</button>
+              <button type="button" id="btn-confirm-reset-no" class="btn btn-secondary btn-half">CANCEL</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================================
+             MODAL: LEADERBOARD
+             ====================================================================== -->
+        <div id="modal-leaderboard" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboard-heading">
+          <div class="modal-card glass-panel leaderboard-card">
+            <div class="modal-header">
+              <h2 class="modal-heading" id="leaderboard-heading">🏅 HIGH SCORE LEADERBOARD</h2>
+              <button type="button" id="btn-close-leaderboard" class="btn-close" aria-label="Close leaderboard">&times;</button>
+            </div>
+            
+            <p class="modal-subtitle-text">Your top best runs stored locally on this device.</p>
+            
+            <div class="leaderboard-table-container">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">SCORE</th>
+                    <th scope="col">DIFFICULTY</th>
+                    <th scope="col">FRUITS</th>
+                    <th scope="col">DATE</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboard-tbody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+
+            <button type="button" id="btn-close-leaderboard-btn" class="btn btn-secondary btn-full">BACK</button>
+          </div>
+        </div>
+
+        <!-- ======================================================================
+             MODAL: ACHIEVEMENTS
+             ====================================================================== -->
+        <div id="modal-achievements" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="achievements-heading">
+          <div class="modal-card glass-panel achievements-card">
+            <div class="modal-header">
+              <h2 class="modal-heading" id="achievements-heading">⭐ NINJA ACHIEVEMENTS</h2>
+              <button type="button" id="btn-close-achievements" class="btn-close" aria-label="Close achievements">&times;</button>
+            </div>
+            
+            <div class="achievements-summary">
+              Unlocked: <strong id="achievements-unlocked-count">0</strong> / <span id="achievements-total-count">6</span>
+            </div>
+
+            <div class="achievements-list" id="achievements-list">
+              <!-- Dynamically populated -->
+            </div>
+
+            <button type="button" id="btn-close-achievements-btn" class="btn btn-secondary btn-full">BACK</button>
+          </div>
+        </div>
+
+        <!-- ======================================================================
+             MODAL: HOW TO PLAY (Tabbed for Compact Mobile Reading)
+             ====================================================================== -->
+        <div id="modal-how-to-play" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="how-to-play-heading">
+          <div class="modal-card glass-panel how-to-play-card">
+            <div class="modal-header">
+              <h2 class="modal-heading" id="how-to-play-heading">📖 HOW TO PLAY</h2>
+              <button type="button" id="btn-close-instructions" class="btn-close" aria-label="Close instructions">&times;</button>
+            </div>
+
+            <div class="modal-tabs" role="tablist" aria-label="How to Play Sections">
+              <button type="button" class="modal-tab-btn active" data-tab-group="howto" data-tab-target="tab-howto-rules" role="tab" aria-selected="true" aria-controls="tab-howto-rules">
+                <span aria-hidden="true">📜</span> Game Rules
+              </button>
+              <button type="button" class="modal-tab-btn" data-tab-group="howto" data-tab-target="tab-howto-fruits" role="tab" aria-selected="false" aria-controls="tab-howto-fruits">
+                <span aria-hidden="true">🍉</span> Fruit Values
+              </button>
+            </div>
+            
+            <div id="tab-howto-rules" class="tab-panel active" data-tab-panel-group="howto" role="tabpanel">
+              <div class="instructions-list">
+                <div class="instruction-row">
+                  <div class="instruction-number" aria-hidden="true">1</div>
+                  <div class="instruction-content">
+                    <strong>Select Difficulty</strong> (Easy, Medium, or Hard) and tap <strong>Play Game</strong> to start.
+                  </div>
+                </div>
+
+                <div class="instruction-row">
+                  <div class="instruction-number" aria-hidden="true">2</div>
+                  <div class="instruction-content">
+                    <strong>Swipe or Drag</strong> your mouse or finger across flying fruits to slice them into juicy pieces.
+                  </div>
+                </div>
+
+                <div class="instruction-row">
+                  <div class="instruction-number" aria-hidden="true">3</div>
+                  <div class="instruction-content">
+                    <strong>Collect COMBO Bonuses:</strong> Slice 2 or more fruits in one single continuous stroke to activate multi-slice point bonuses!
+                  </div>
+                </div>
+
+                <div class="instruction-row">
+                  <div class="instruction-number" aria-hidden="true">4</div>
+                  <div class="instruction-content">
+                    <strong class="text-gold">🌟 Catch the Golden Fruit!</strong> A rare golden fruit awards massive bonus points (+100) and triggers celebratory confetti!
+                  </div>
+                </div>
+
+                <div class="instruction-row">
+                  <div class="instruction-number" aria-hidden="true">5</div>
+                  <div class="instruction-content">
+                    <strong class="text-danger">AVOID BOMBS! 💣</strong> Slicing a bomb detonates an explosion and deducts 1 Life. You have 3 lives total. Missed fruits do NOT cost lives!
+                  </div>
+                </div>
+
+                <div class="instruction-row">
+                  <div class="instruction-number" aria-hidden="true">6</div>
+                  <div class="instruction-content">
+                    <strong>Complete the 60-Second Challenge:</strong> Slice as many fruits as possible before time expires to conquer the Leaderboard!
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fruit Point Values Guide -->
+            <div id="tab-howto-fruits" class="tab-panel hidden" data-tab-panel-group="howto" role="tabpanel">
+              <div class="fruit-point-guide">
+                <div class="guide-title">FRUITS &amp; POINT VALUES</div>
+                <div class="fruit-chips">
+                  <span class="chip chip-apple">🍎 Apple: +10</span>
+                  <span class="chip chip-banana">🍌 Banana: +15</span>
+                  <span class="chip chip-orange">🍊 Orange: +20</span>
+                  <span class="chip chip-strawberry">🍓 Strawberry: +25</span>
+                  <span class="chip chip-coconut">🥥 Coconut: +30</span>
+                  <span class="chip chip-pineapple">🍍 Pineapple: +40</span>
+                  <span class="chip chip-watermelon">🍉 Watermelon: +50</span>
+                  <span class="chip chip-golden">🌟 Golden Fruit: +100</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btn-how-to-play-ok" class="btn btn-primary btn-full">
+              LET'S SLICE! 🍉
+            </button>
+          </div>
+        </div>
+
+        <!-- ======================================================================
+             MODULE 7 FEATURE: TEST OBSERVER HUD & MINIMIZED BADGE
+             (Hidden during normal play; toggled via UX Lab button)
+             ====================================================================== -->
+        <button type="button" id="ux-observer-pill" class="ux-observer-pill hidden" aria-label="Expand UX Test Observer HUD">
+          <span aria-hidden="true">🧪</span>
+          <span id="ux-pill-label">UX Lab: P01 • 0/6</span>
+        </button>
+
+        <aside id="ux-observer-hud" class="ux-observer-hud glass-panel hidden" aria-label="Module 7 UX Test Observer HUD">
+          <div class="ux-hud-header">
+            <div class="ux-hud-title-row">
+              <span class="ux-hud-title">🧪 TEST OBSERVER</span>
+              <select id="ux-participant-select" class="ux-participant-select" aria-label="Select Participant Code">
+                <option value="P01">P01</option>
+                <option value="P02">P02</option>
+                <option value="P03">P03</option>
+                <option value="P04">P04</option>
+                <option value="P05">P05</option>
+              </select>
+            </div>
+            <div class="ux-hud-win-actions">
+              <button type="button" id="btn-ux-minimize" class="ux-mini-btn" aria-label="Minimize Observer HUD" title="Minimize">─</button>
+              <button type="button" id="btn-ux-close-lab" class="ux-mini-btn ux-mini-close" aria-label="Exit UX Lab Mode" title="Close UX Lab">&times;</button>
+            </div>
+          </div>
+
+          <div class="ux-session-strip">
+            <span class="ux-timer-badge">⏱ <strong id="ux-session-timer">0.0s</strong></span>
+            <span id="ux-active-task-label" class="ux-active-pill">Active: T1</span>
+            <button type="button" id="btn-ux-manual-error" class="ux-err-btn" title="Record hesitation or confusion error on active task">+1 Err</button>
+            <button type="button" id="btn-ux-reset-participant" class="ux-reset-btn" title="Restart telemetry timer for current participant">Reset</button>
+          </div>
+
+          <ul id="ux-tasks-list" class="ux-tasks-list" aria-label="Lab Tasks Progress">
+            <!-- Dynamically populated for Tasks 1-6 -->
+          </ul>
+
+          <div class="ux-hud-footer">
+            <button type="button" id="btn-ux-open-feedback" class="ux-action-btn ux-btn-feedback">📝 Feedback</button>
+            <button type="button" id="btn-ux-open-dashboard" class="ux-action-btn ux-btn-dashboard">📊 Dashboard</button>
+          </div>
+        </aside>
+
+        <!-- ======================================================================
+             MODULE 7 MODAL: POST-GAME USER FEEDBACK QUESTIONNAIRE
+             ====================================================================== -->
+        <div id="modal-ux-feedback" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ux-feedback-heading">
+          <div class="modal-card glass-panel ux-feedback-card">
+            <div class="modal-header">
+              <h2 class="modal-heading" id="ux-feedback-heading">📝 USER FEEDBACK SURVEY</h2>
+              <button type="button" id="btn-close-ux-feedback" class="btn-close" aria-label="Close Feedback Modal">&times;</button>
+            </div>
+
+            <div class="ux-feedback-meta">
+              <label for="ux-feedback-participant">Participant Code:</label>
+              <select id="ux-feedback-participant" class="ux-participant-select" aria-label="Feedback Participant Code">
+                <option value="P01">P01</option>
+                <option value="P02">P02</option>
+                <option value="P03">P03</option>
+                <option value="P04">P04</option>
+                <option value="P05">P05</option>
+              </select>
+              <span class="ux-scale-legend">Scale: 1 = Strongly Disagree • 5 = Strongly Agree</span>
+            </div>
+
+            <form id="ux-feedback-form" class="ux-feedback-form">
+              <div id="ux-likert-container" class="ux-likert-container">
+                <!-- 8 Likert Questions dynamically rendered -->
+              </div>
+
+              <div class="ux-open-questions">
+                <div class="ux-open-field">
+                  <label for="ux-q-difficulties">1. What difficulties did you experience while playing?</label>
+                  <textarea id="ux-q-difficulties" rows="2" placeholder="Describe any confusion, mis-taps, or usability issues..."></textarea>
+                </div>
+                <div class="ux-open-field">
+                  <label for="ux-q-liked">2. Which feature did you like most?</label>
+                  <textarea id="ux-q-liked" rows="2" placeholder="e.g., Slicing trail, combos, themes, responsiveness..."></textarea>
+                </div>
+                <div class="ux-open-field">
+                  <label for="ux-q-improvements">3. What improvements would you suggest?</label>
+                  <textarea id="ux-q-improvements" rows="2" placeholder="Any suggestions to improve gameplay or interface..."></textarea>
+                </div>
+              </div>
+
+              <div class="button-row ux-feedback-actions">
+                <button type="submit" id="btn-ux-save-feedback" class="btn btn-primary">SAVE FEEDBACK &amp; VIEW DASHBOARD</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- ======================================================================
+             MODULE 7 MODAL: UX LAB DATA ANALYSIS & CHARTS DASHBOARD
+             ====================================================================== -->
+        <div id="modal-ux-dashboard" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ux-dashboard-heading">
+          <div class="modal-card glass-panel ux-dashboard-card">
+            <div class="modal-header">
+              <h2 class="modal-heading" id="ux-dashboard-heading">📊 UX LAB ANALYTICS DASHBOARD</h2>
+              <button type="button" id="btn-close-ux-dashboard" class="btn-close" aria-label="Close UX Dashboard">&times;</button>
+            </div>
+
+            <div class="ux-dash-toolbar">
+              <button type="button" id="btn-ux-load-sample" class="btn btn-secondary ux-dash-btn">📥 Load Sample 4-User Dataset</button>
+              <button type="button" id="btn-ux-export" class="btn btn-tertiary ux-dash-btn">📋 Export CSV / Report Summary</button>
+              <button type="button" id="btn-ux-clear-data" class="btn btn-danger-sm ux-dash-btn">🗑️ Clear Lab Data</button>
+            </div>
+
+            <!-- Calculated Module 7 KPI Metrics -->
+            <div class="ux-kpi-grid" aria-label="Usability Metrics Summary">
+              <div class="ux-kpi-card">
+                <span class="ux-kpi-label">COMPLETION RATE</span>
+                <strong id="ux-kpi-completion" class="ux-kpi-val text-accent">0%</strong>
+                <span id="ux-kpi-completion-sub" class="ux-kpi-sub">0 / 0 tasks</span>
+              </div>
+              <div class="ux-kpi-card">
+                <span class="ux-kpi-label">AVG TIME / USER</span>
+                <strong id="ux-kpi-avgtime" class="ux-kpi-val">0.0s</strong>
+                <span id="ux-kpi-avgtime-sub" class="ux-kpi-sub">Per-task avg: 0.0s</span>
+              </div>
+              <div class="ux-kpi-card">
+                <span class="ux-kpi-label">ERROR FREQUENCY</span>
+                <strong id="ux-kpi-errors" class="ux-kpi-val text-danger">0</strong>
+                <span id="ux-kpi-errors-sub" class="ux-kpi-sub">0.0 / user</span>
+              </div>
+              <div class="ux-kpi-card">
+                <span class="ux-kpi-label">SATISFACTION SCORE</span>
+                <strong id="ux-kpi-satisfaction" class="ux-kpi-val text-gold">0%</strong>
+                <span id="ux-kpi-satisfaction-sub" class="ux-kpi-sub">SUS eq: 0 / 100</span>
+              </div>
+            </div>
+
+            <!-- Visual HTML5 Canvas Charts -->
+            <div class="ux-charts-grid">
+              <div class="ux-chart-box">
+                <div class="ux-chart-title">Chart 1: Avg Completion Time (sec) &amp; Error Frequency per Task</div>
+                <canvas id="ux-chart-tasks" class="ux-chart-canvas" aria-label="Task Completion Time and Error Frequency Bar Chart"></canvas>
+              </div>
+              <div class="ux-chart-box">
+                <div class="ux-chart-title">Chart 2: User Satisfaction Ratings (1–5 Likert Criteria Q1–Q8)</div>
+                <canvas id="ux-chart-satisfaction" class="ux-chart-canvas" aria-label="User Satisfaction Ratings Bar Chart"></canvas>
+              </div>
+            </div>
+
+            <!-- Recorded Participants Summary Table -->
+            <div class="ux-table-section">
+              <div class="ux-section-title">RECORDED PARTICIPANT SESSIONS (<span id="ux-participant-count">0</span>)</div>
+              <div class="leaderboard-table-container">
+                <table class="leaderboard-table ux-sessions-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">ID</th>
+                      <th scope="col">TASKS DONE</th>
+                      <th scope="col">TOTAL TIME</th>
+                      <th scope="col">ERRORS</th>
+                      <th scope="col">SATISFACTION</th>
+                      <th scope="col">KEY NOTES</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ux-sessions-tbody">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Copyable Export Summary Box (shown when Export clicked) -->
+            <div id="ux-export-container" class="ux-export-container hidden">
+              <div class="ux-export-header">
+                <span>📋 Report Summary &amp; CSV (Copied to Clipboard if supported)</span>
+                <button type="button" id="btn-ux-copy-export" class="ux-mini-btn">Copy</button>
+              </div>
+              <textarea id="ux-export-preview" class="ux-export-preview" rows="6" readonly aria-label="Exported CSV and Report Summary"></textarea>
+            </div>
+
+            <button type="button" id="btn-close-ux-dashboard-btn" class="btn btn-secondary btn-full">BACK TO GAME</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Game Engine JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
